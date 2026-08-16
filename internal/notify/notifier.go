@@ -139,7 +139,7 @@ func (n *Notifier) Notify(ctx context.Context, msgType, payload string) (*Messag
 	}
 
 	var lastErr error
-	for attempt := 1; attempt < n.maxRetries; attempt++ {
+	for attempt := 1; attempt <= n.maxRetries; attempt++ {
 		msg.Attempts = attempt
 		msg.LastAttempt = time.Now()
 		err := n.transport.Send(ctx, *msg)
