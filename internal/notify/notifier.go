@@ -139,7 +139,7 @@ func (n *Notifier) Notify(ctx context.Context, msgType, payload string) (*Messag
 	}
 
 	var lastErr error
-	for attempt := 1; attempt < n.maxRetries; attempt++ {
+	for attempt := 1; attempt <= n.maxRetries; attempt++ {
 		msg.Attempts = attempt
 		msg.LastAttempt = time.Now()
 		err := n.transport.Send(ctx, *msg)
@@ -150,7 +150,8 @@ func (n *Notifier) Notify(ctx context.Context, msgType, payload string) (*Messag
 		}
 		lastErr = err
 		msg.Error = err.Error()
-		// Brief backoff between retries unless the context is already done.
+		// Brief backoff between retries unless this was the last attempt
+		// or the context is already done.
 		if attempt < n.maxRetries {
 			select {
 			case <-ctx.Done():
